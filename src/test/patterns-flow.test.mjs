@@ -45,10 +45,10 @@ class Element extends EventTarget {
 }
 const original = { document: globalThis.document, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval };
 try {
-  const ids = ['object-scene', 'animation-caption', 'caption-sizing', 'animation-step', 'animation-play', 'animation-next', 'animation-previous', 'animation-progress', 'animation-restart', 'animation-pace', 'code', 'data-flow', 'simple-view', 'structure-view', 'flow-view', 'simple-tab', 'structure-tab', 'flow-tab'];
+  const ids = ['object-scene', 'animation-caption', 'caption-sizing', 'animation-step', 'animation-play', 'animation-next', 'animation-previous', 'animation-progress', 'animation-restart', 'animation-pace', 'code', 'data-flow', 'simple-view', 'structure-view', 'flow-view', 'simple-tab', 'structure-tab', 'flow-tab', 'visualization-tab', 'visualization-view', 'pattern-diagram', 'pattern-diagram-title', 'pattern-diagram-note', 'diagram-connections'];
   const elements = new Map(ids.map(id => ['#' + id, new Element()]));
   const get = id => elements.get('#' + id);
-  const tabs = ['simple', 'structure', 'flow'].map(view => {
+  const tabs = ['simple', 'structure', 'flow', 'visualization'].map(view => {
     const tab = get(view + '-tab');
     tab.setAttribute('aria-controls', view + '-view');
     return tab;
@@ -57,6 +57,7 @@ try {
   doc.querySelector = selector => elements.get(selector);
   doc.querySelectorAll = () => tabs;
   doc.createElement = () => new Element();
+  doc.createElementNS = () => new Element();
   globalThis.document = doc;
   let tick, delay;
   globalThis.setInterval = (callback, interval) => { tick = callback; delay = interval; return 1; };
@@ -86,6 +87,13 @@ try {
   const key = new Event('keydown', { cancelable: true });
   key.key = 'ArrowRight';
   get('flow-tab').dispatchEvent(key);
+  assert.equal(get('visualization-view').hidden, false);
+  assert.equal(get('visualization-tab').focused, true);
+  assert.ok(get('pattern-diagram').children.length);
+  assert.ok(get('diagram-connections').children.some(row => row.classes.has('diagram-active')));
+  const wrap = new Event('keydown', { cancelable: true });
+  wrap.key = 'ArrowRight';
+  get('visualization-tab').dispatchEvent(wrap);
   assert.equal(get('simple-view').hidden, false);
   assert.equal(get('simple-tab').focused, true);
   get('animation-pace').value = '12000';
@@ -101,7 +109,7 @@ try {
   Object.assign(globalThis, original);
 }
 const html = readFileSync(new URL('../main/resources/static/patterns.html', import.meta.url), 'utf8');
-assert.equal((html.match(/role="tab" /g) || []).length, 3);
-assert.equal((html.match(/role="tabpanel" /g) || []).length, 3);
+assert.equal((html.match(/role="tab" /g) || []).length, 4);
+assert.equal((html.match(/role="tabpanel" /g) || []).length, 4);
 assert.ok(html.includes('id="flow-view"'));
 console.log('All nine working flows, safe rendering, synchronized tabs, keyboard navigation, pace, and reset checks passed.');

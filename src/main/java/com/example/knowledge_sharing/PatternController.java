@@ -9,6 +9,7 @@ import com.example.knowledge_sharing.exercise.factory.ArcherCreator;
 import com.example.knowledge_sharing.exercise.factory.MageCreator;
 import com.example.knowledge_sharing.exercise.factory.WarriorCreator;
 import com.example.knowledge_sharing.exercise.factory.base.CharacterCreator;
+import com.example.knowledge_sharing.exercise.factory.notification.*;
 import com.example.knowledge_sharing.factory.abstraction.*;
 import com.example.knowledge_sharing.factory.method.*;
 import com.example.knowledge_sharing.factory.simple.InvitationFactory;
@@ -57,6 +58,7 @@ public class PatternController {
             }
             case "simple-factory", "factory-method", "abstract-factory", "builder" -> invitation(pattern, input);
             case "character-factory", "character-builder" -> character(pattern, input);
+            case "notification-factory", "notification-abstract-factory" -> notification(pattern, input);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown pattern.");
         };
     }
@@ -141,6 +143,35 @@ public class PatternController {
                 "Product", product.getClass().getSimpleName(), "Character", product.toString());
     }
 
+    private Result notification(String pattern, Map<String, Object> input) {
+        String to = text(input, "to", "user@example.com");
+        String message = text(input, "message", "Hello!");
+        if (pattern.equals("notification-factory")) {
+            String type = choice(input, "email", "email", "sms", "push");
+            var product = NotificationSimpleFactory.create(type);
+            return result("A type string selects a concrete notification inside NotificationSimpleFactory.create().",
+                    "Product", product.getClass().getSimpleName(), "Sent", product.send(to, message));
+        }
+        String platform;
+        if (input.containsKey("platform")) {
+            platform = choiceField(input, "platform", "enterprise", "enterprise", "government", "internal", "partner");
+        } else {
+            platform = choice(input, "enterprise", "enterprise", "government", "internal", "partner");
+        }
+        NotificationFactory factory = switch (platform) {
+            case "government" -> new GovernmentNotificationFactory();
+            case "internal" -> new InternalNotificationFactory();
+            case "partner" -> new PartnerNotificationFactory();
+            default -> new EnterpriseNotificationFactory();
+        };
+        return result("One factory creates a matching email, sms, and push family. The client never mixes platforms.",
+                "Factory", factory.getClass().getSimpleName(),
+                "Email", factory.createEmail().send(to, message),
+                "Sms", factory.createSms().send(to, message),
+                "Push", factory.createPush().send(to, message),
+                "Matching set", NotificationFactory.sendMatchingSet(factory, to, message));
+    }
+
     private static String text(Map<String, Object> input, String field, String fallback) {
         Object value = input.getOrDefault(field, fallback);
         if (!(value instanceof String text) || text.isBlank() || text.length() > 500) {
@@ -153,6 +184,12 @@ public class PatternController {
         String type = text(input, "type", fallback);
         for (String option : allowed) if (option.equals(type)) return type;
         throw new IllegalArgumentException("type must be one of: " + String.join(", ", allowed));
+    }
+
+    private static String choiceField(Map<String, Object> input, String field, String fallback, String... allowed) {
+        String value = text(input, field, fallback);
+        for (String option : allowed) if (option.equals(value)) return value;
+        throw new IllegalArgumentException(field + " must be one of: " + String.join(", ", allowed));
     }
 
     private static Result result(String explanation, Object... pairs) {

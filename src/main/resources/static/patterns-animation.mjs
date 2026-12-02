@@ -2,6 +2,7 @@ import { snippet } from './patterns-snippets.mjs';
 import { structure, renderStructure } from './patterns-structure.mjs';
 import { simpleProducts } from './patterns-products.mjs';
 import { renderFlow } from './patterns-flow.mjs';
+import { renderVisualization } from './patterns-visualization.mjs';
 
 // Teaching snapshots, not a Java debugger. IDs describe references within this preview only.
 export function storyboard(pattern, input) {
@@ -92,6 +93,7 @@ export function createAnimation() {
   let codeRows = [];
   let highlightStructure = () => {};
   let highlightFlow = () => {};
+  let highlightVisualization = () => {};
   const tabs = [...(document.querySelectorAll?.('[role="tab"][data-view]') || [])];
   const pace = document.querySelector('#animation-pace');
   function selectTab(tab) {
@@ -145,6 +147,7 @@ export function createAnimation() {
     caption.textContent = current.caption;
     highlightStructure(current.match);
     highlightFlow(index);
+    highlightVisualization(index);
     cards.forEach(({ item, content, title, value }, position) => {
       const data = current.nodes[position];
       const changed = data && (title.textContent !== data.label || value.textContent !== data.detail);
@@ -193,6 +196,13 @@ export function createAnimation() {
       return sample;
     }));
     highlightFlow = renderFlow(pattern, input, steps);
+    highlightVisualization = renderVisualization(pattern, input);
+    const scope = document.querySelector('#diagram-scope');
+    if (scope) scope.onchange = () => {
+      pause();
+      highlightVisualization = renderVisualization(pattern, input);
+      highlightVisualization(index);
+    };
     if (document.querySelector('#structure-boxes')) highlightStructure = renderStructure(structure(pattern, input));
     lines = snippet(pattern, input).split('\n');
     cards = Array.from({ length: Math.max(...steps.map(step => step.nodes.length)) }, (_, position) => {

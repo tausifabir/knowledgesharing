@@ -15,4 +15,12 @@ class DashboardControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/patterns.html"));
     }
+
+    @Test
+    void notificationsRouteForwardsToNotificationPage() throws Exception {
+        MockMvcBuilders.standaloneSetup(new DashboardController()).build()
+                .perform(get("/notifications"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/notifications.html"));
+    }
 }

@@ -18,6 +18,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .brand { font-weight: 750; letter-spacing: -.03em; }
 .brand span { display: inline-block; padding: .5rem .7rem; margin-right: .7rem; background: #163c34; color: white; font-family: monospace; border-radius: 9px; }
 header a { font-size: .85rem; }
+.header-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 1.1rem; }
 .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); max-width: 1800px; margin: auto; }
 aside { padding: 2rem 1rem; border-right: 1px solid #d4dfe6; }
 .eyebrow { font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; color: #53657a; font-weight: 750; }
@@ -117,6 +118,15 @@ footer { color: #53657a; font-size: .7rem; margin-top: 1.25rem; line-height: 1.8
 .learning-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; border-bottom: 1px solid #d4dfe6; padding-bottom: .7rem; }
 .learning-tabs button { padding: .65rem .85rem; border: 1px solid #abbcc9; border-radius: 6px; background: #fff; color: inherit; font-size: .8rem; }
 .learning-tabs [aria-selected=true] { background: #e6efe9; border-bottom: 3px solid #274d3e; font-weight: 750; }
+.visual-panel { overflow: visible; }
+.playback-toolbar { position: sticky; top: 0; z-index: 2; background: #fff; padding: .75rem 0; margin-bottom: 1rem; border-bottom: 1px solid #d4dfe6; }
+.playback-toolbar #animation-caption, .playback-toolbar #caption-sizing p { font-size: .8rem; line-height: 1.5; margin: 0 0 .5rem; }
+.diagram-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.diagram-controls label { margin: 0; }
+.diagram-controls select { width: auto; }
+.diagram-controls button { border: 1px solid #abbcc9; border-radius: 6px; background: #fff; color: inherit; padding: .5rem .75rem; }
+.diagram-controls output { font-size: .8rem; min-width: 4ch; }
+.diagram-edge-label { fill: currentColor; font: 12px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
 .playback-pace { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 .playback-pace label { margin: 0; }
 .playback-pace select { width: auto; }
@@ -131,6 +141,21 @@ footer { color: #53657a; font-size: .7rem; margin-top: 1.25rem; line-height: 1.8
 .data-flow code { margin-top: .5rem; font-size: .76rem; line-height: 1.8; white-space: pre-wrap; }
 .data-flow span { margin-top: .5rem; font-size: .76rem; line-height: 1.8; color: #53657a; }
 .flow-state { font-weight: 700; }
+.pattern-diagram { max-width: 100%; overflow: auto; border: 1px solid #bdcbd5; border-radius: 8px; background: #fff; color: #203045; }
+.pattern-diagram svg { display: block; max-width: none; }
+.diagram-node rect { fill: #fff; stroke: #6e8799; stroke-width: 2; transition: stroke-width 1.6s ease, fill 1.6s ease; }
+.diagram-node text { fill: currentColor; font: 700 13px ui-monospace, monospace; }
+.diagram-node .diagram-detail { font: 12px system-ui, sans-serif; }
+.diagram-edge path { fill: none; stroke: currentColor; stroke-width: 2; transition: stroke-width 1.6s ease; }
+#notification-diagram .diagram-node text { font-size: 12px; }
+#notification-diagram .diagram-node .diagram-detail { font-size: 11.5px; }
+.diagram-node.diagram-active rect { stroke-width: 4; fill: #f0f4f6; }
+.diagram-edge.diagram-active path { stroke-width: 4; }
+.diagram-table { width: 100%; border-collapse: collapse; font-size: .76rem; line-height: 1.8; }
+.diagram-table caption { text-align: left; margin-bottom: .6rem; }
+.diagram-table th, .diagram-table td { text-align: left; padding: .65rem; border: 1px solid #bdcbd5; overflow-wrap: anywhere; }
+.diagram-table .diagram-active { background: #f0f4f6; font-weight: 750; }
+@media (forced-colors: active) { .pattern-diagram { color: CanvasText; background: Canvas; } .diagram-node rect { fill: Canvas; stroke: CanvasText; } .diagram-node.diagram-active rect { stroke: Highlight; fill: Canvas; } .diagram-table .diagram-active { outline: 2px solid Highlight; } }
 @media (forced-colors: active) { .learning-tabs [aria-selected=true], .data-flow li[aria-current=step] { outline: 2px solid Highlight; } }
 .structure-boxes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
 .structure-boxes li { min-width: 0; border: 2px solid #6e8799; border-radius: 8px; background: #f5f8fa; padding: 1rem; }

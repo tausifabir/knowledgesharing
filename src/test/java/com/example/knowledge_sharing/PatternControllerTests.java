@@ -26,8 +26,29 @@ class PatternControllerTests {
     }
 
     @Test
-    void demonstratesSharedInstanceAndCopyReferences() throws Exception {
-        mvc.perform(post("/api/patterns/singleton").contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Shared\"}"))
+    void runsNotificationFactories() throws Exception {
+        mvc.perform(post("/api/patterns/notification-factory").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"sms\",\"to\":\"a@b.com\",\"message\":\"Hi\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.output.Product").value("SmsNotification"));
+        for (String platform : new String[]{"enterprise", "government", "internal", "partner"}) {
+            mvc.perform(post("/api/patterns/notification-abstract-factory").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"platform\":\"" + platform + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.output.Factory").value(
+                            Character.toUpperCase(platform.charAt(0)) + platform.substring(1) + "NotificationFactory"));
+        }
+        mvc.perform(post("/api/patterns/notification-abstract-factory").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"government\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.output.Factory").value("GovernmentNotificationFactory"));
+        mvc.perform(post("/api/patterns/notification-abstract-factory").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"unknown\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void demonstratesSharedInstanceAndCopyReferences() throws Exception {        mvc.perform(post("/api/patterns/singleton").contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Shared\"}"))
                 .andExpect(jsonPath("$.output['Same instance']").value(true))
                 .andExpect(jsonPath("$.output['Alice reads']").value("Shared"))
                 .andExpect(jsonPath("$.output['Bob reads']").value("Shared"));

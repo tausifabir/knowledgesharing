@@ -9,4 +9,9 @@ public class DashboardController {
     public String dashboard() {
         return "forward:/patterns.html";
     }
+
+    @GetMapping("/notifications")
+    public String notifications() {
+        return "forward:/notifications.html";
+    }
 }
